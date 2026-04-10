@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hero Typing | Speed Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <i class="fas fa-keyboard logo-icon"></i>
+            <h1> Hero Typing </h1>
+        </a>
+        <div class="nav-links">
+            <a href="speed-test.html" class="active"><i class="fas fa-home"></i> Speed Test</a>
+            <a href="timed-test.html"><i class="fas fa-chart-line"></i> Timed Test</a>
+            <a href="quotes-practice.html"><i class="fas fa-trophy"></i> Quotes Practice</a>
+            <a href="code-practice.html"><i class="fas fa-info-circle"></i> Code Practice</a>
+        </div>
+    </nav> 
+        <!-- Content Area -->
+        <main class="content-area">
+            <div class="dashboard">
+                <!-- Speed Test Section -->
+                <section class="test-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-keyboard"></i> Typing Speed Test</h2>
+                    </div>
+                    
+                    <p class="page-description">
+                        Test your typing speed and accuracy with our standard typing test. Type the text below as quickly and accurately as possible. Your words per minute (WPM) and accuracy will be calculated in real-time.
+                    </p>
+                    
+                    <div class="stats-container">
+                        <div class="stat-card">
+                            <div class="stat-value" id="wpm">0</div>
+                            <div class="stat-label">WPM</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="accuracy">0%</div>
+                            <div class="stat-label">Accuracy</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="time">0</div>
+                            <div class="stat-label">Seconds</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="chars">0</div>
+                            <div class="stat-label">Characters</div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    
+                    <div class="typing-display" id="typingText">
+                        Click the "Start Test" button to begin your typing challenge. The text will appear here when the test starts.
+                    </div>
+                    
+                    <div class="typing-input-container">
+                        <input type="text" class="typing-input" id="typingInput" placeholder="Start typing here when the test begins..." disabled>
+                    </div>
+                    
+                    <div class="buttons">
+                        <button class="btn btn-primary" id="startBtn">
+                            <i class="fas fa-play"></i> Start Test
+                        </button>
+                        <button class="btn btn-secondary" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </main>
+    
+    <footer class="footer">
+        &copy; 2025 Hero Typing | Typing Speed Test
+    </footer>
+
+    <script>
+        // Sentences for typing practice
+        const sentences = [
+            "The quick brown fox jumps over the lazy dog while avoiding obstacles in its path gracefully.",
+            "Pack my box with five dozen liquor jugs for the upcoming celebration and festivities.",
+            "How vexingly quick daft zebras jump over fences in the moonlight during summer nights!",
+            "Jackdaws love my big sphinx of quartz, especially when polished to a brilliant shine.",
+            "The five boxing wizards jump quickly to practice their magical moves before the tournament.",
+            "Crazy Frederick bought many very exquisite opal jewels at the auction for his collection.",
+            "Public junk dwarves quiz mighty fox nymphs about ancient traditions and forgotten lore.",
+            "Amazingly few discotheques provide jukeboxes with quality jazz selections these days.",
+            "The jovial physicist explored quantum mechanics during his midnight research sessions passionately.",
+            "Exquisite quartz jewelry pieces crafted by skilled artisans fetch premium prices internationally."
+        ];
+
+        // DOM elements
+        const typingText = document.getElementById('typingText');
+        const typingInput = document.getElementById('typingInput');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const mainStartBtn = document.getElementById('mainStartBtn');
+        const mainResetBtn = document.getElementById('mainResetBtn');
+        const wpmDisplay = document.getElementById('wpm');
+        const accuracyDisplay = document.getElementById('accuracy');
+        const timeDisplay = document.getElementById('time');
+        const charsDisplay = document.getElementById('chars');
+        const progressBar = document.getElementById('progressBar');
+
+        // Variables
+        let currentSentence = '';
+        let timer;
+        let seconds = 0;
+        let correctChars = 0;
+        let totalChars = 0;
+        let currentCharIndex = 0;
+        let testActive = false;
+        let startTime;
+
+        // Initialize
+        function init() {
+            typingInput.value = '';
+            typingInput.disabled = true;
+            typingText.innerHTML = 'Click the "Start Test" button to begin. First click will open our sponsor page, then the test will begin.';
+            wpmDisplay.textContent = '0';
+            accuracyDisplay.textContent = '0%';
+            timeDisplay.textContent = '0';
+            charsDisplay.textContent = '0';
+            progressBar.style.width = '0%';
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start Test';
+            startBtn.disabled = false;
+            mainStartBtn.disabled = false;
+            currentCharIndex = 0;
+            testActive = false;
+            clearInterval(timer);
+        }
+
+        // Start typing test
+        function startTyping() {
+            // Get random sentence
+            currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
+            
+            // Display sentence with spans for each character
+            typingText.innerHTML = '';
+            currentSentence.split('').forEach(char => {
+                const charSpan = document.createElement('span');
+                charSpan.textContent = char;
+                typingText.appendChild(charSpan);
+            });
+            
+            // Highlight first character
+            if (typingText.children.length > 0) {
+                typingText.children[0].classList.add('active');
+            }
+            
+            // Reset stats and enable input
+            typingInput.value = '';
+            typingInput.disabled = false;
+            typingInput.focus();
+            correctChars = 0;
+            totalChars = 0;
+            currentCharIndex = 0;
+            seconds = 0;
+            timeDisplay.textContent = seconds;
+            charsDisplay.textContent = '0';
+            progressBar.style.width = '0%';
+            
+            // Start timer
+            startTime = new Date();
+            timer = setInterval(updateTimer, 1000);
+            
+            // Update buttons
+            startBtn.disabled = true;
+            mainStartBtn.disabled = true;
+            testActive = true;
+        }
+
+        // Update timer and stats
+        function updateTimer() {
+            seconds++;
+            timeDisplay.textContent = seconds;
+            
+            // Calculate WPM (5 characters = 1 word)
+            if (correctChars > 0) {
+                const minutes = seconds / 60;
+                const words = correctChars / 5;
+                const wpm = Math.round(words / minutes);
+                wpmDisplay.textContent = wpm;
+            }
+            
+            // Update progress bar
+            const progress = (currentCharIndex / currentSentence.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Handle typing input
+        typingInput.addEventListener('input', (e) => {
+            const inputVal = typingInput.value;
+            const currentChar = currentSentence[currentCharIndex];
+            
+            // Remove active class from current character
+            if (typingText.children[currentCharIndex]) {
+                typingText.children[currentCharIndex].classList.remove('active');
+            }
+            
+            if (inputVal[currentCharIndex] === currentChar) {
+                // Correct character
+                typingText.children[currentCharIndex].classList.add('correct');
+                typingText.children[currentCharIndex].classList.remove('incorrect');
+                correctChars++;
+            } else if (currentCharIndex < inputVal.length) {
+                // Incorrect character
+                typingText.children[currentCharIndex].classList.add('incorrect');
+                typingText.children[currentCharIndex].classList.remove('correct');
+            }
+            
+            totalChars = inputVal.length;
+            currentCharIndex = inputVal.length;
+            charsDisplay.textContent = totalChars;
+            
+            // Calculate accuracy
+            const accuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 0;
+            accuracyDisplay.textContent = `${accuracy}%`;
+            
+            // Highlight current character
+            if (currentCharIndex < currentSentence.length) {
+                typingText.children[currentCharIndex].classList.add('active');
+            }
+            
+            // Check if completed
+            if (currentCharIndex === currentSentence.length) {
+                clearInterval(timer);
+                typingInput.disabled = true;
+                startBtn.disabled = false;
+                mainStartBtn.disabled = false;
+                startBtn.innerHTML = '<i class="fas fa-sync-alt"></i> New Test';
+                mainStartBtn.innerHTML = '<i class="fas fa-sync-alt"></i> New Test';
+                testActive = false;
+                
+                // Calculate final WPM
+                const endTime = new Date();
+                const timeInSeconds = (endTime - startTime) / 1000;
+                const minutes = timeInSeconds / 60;
+                const words = correctChars / 5;
+                const wpm = Math.round(words / minutes);
+                wpmDisplay.textContent = wpm;
+                
+                // Show completion message
+                typingText.innerHTML = `<div style="text-align:center; padding:20px;">
+                    <h3 style="color:#2ECC71">Test Completed!</h3>
+                    <p>Your typing speed: <strong>${wpm} WPM</strong></p>
+                    <p>Accuracy: <strong>${accuracy}%</strong></p>
+                    <p>Click "New Test" to start another challenge</p>
+                </div>`;
+            }
+        });
+
+        // Event listeners
+        startBtn.addEventListener('click', startTyping);
+        resetBtn.addEventListener('click', init);
+
+        // Menu toggle for mobile
+        document.querySelector('.menu-toggle').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('active');
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
