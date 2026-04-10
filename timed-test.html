@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hero Typing | Timed Typing Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <i class="fas fa-keyboard logo-icon"></i>
+            <h1>Hero Typing</h1>
+        </a>
+        <div class="nav-links">
+            <a href="speed-test.html"><i class="fas fa-home"></i> Speed Test</a>
+            <a href="timed-test.html" class="active"><i class="fas fa-chart-line"></i> Timed Test</a>
+            <a href="quotes-practice.html"><i class="fas fa-trophy"></i> Quotes Practice</a>
+            <a href="code-practice.html"><i class="fas fa-info-circle"></i> Code Practice</a>
+        </div>
+    </nav>
+        
+        <!-- Content Area -->
+        <main class="content-area">
+            <div class="dashboard">
+                <!-- Timed Test Section -->
+                <section class="test-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-stopwatch"></i> Timed Typing Test</h2>
+                    </div>
+                    
+                    <p class="page-description">
+                        Challenge yourself with a timed typing test. Select your desired time duration and see how many words you can type accurately before time runs out. Your results will be saved to track your progress.
+                    </p>
+                    
+                    <div class="time-selection">
+                        <div class="time-option active" data-time="60">
+                            <div class="time-value">1</div>
+                            <div class="time-label">Minute</div>
+                        </div>
+                        <div class="time-option" data-time="120">
+                            <div class="time-value">2</div>
+                            <div class="time-label">Minutes</div>
+                        </div>
+                        <div class="time-option" data-time="180">
+                            <div class="time-value">3</div>
+                            <div class="time-label">Minutes</div>
+                        </div>
+                        <div class="time-option" data-time="300">
+                            <div class="time-value">5</div>
+                            <div class="time-label">Minutes</div>
+                        </div>
+                        <div class="time-option" data-time="600">
+                            <div class="time-value">10</div>
+                            <div class="time-label">Minutes</div>
+                        </div>
+                    </div>
+                    
+                    <div class="timer-display" id="timer">
+                        01:00
+                    </div>
+                    
+                    <div class="stats-container">
+                        <div class="stat-card">
+                            <div class="stat-value" id="wpm">0</div>
+                            <div class="stat-label">WPM</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="accuracy">0%</div>
+                            <div class="stat-label">Accuracy</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="words">0</div>
+                            <div class="stat-label">Words</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="chars">0</div>
+                            <div class="stat-label">Characters</div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    
+                    <div class="typing-display" id="typingText">
+                        Select a time duration and click "Start Test" to begin your timed typing challenge. 
+                        The text will appear here when the test starts.
+                    </div>
+                    
+                    <div class="typing-input-container">
+                        <input type="text" class="typing-input" id="typingInput" placeholder="Start typing here when the test begins..." disabled>
+                    </div>
+                    
+                    <div class="buttons">
+                        <button class="btn btn-primary" id="startBtn">
+                            <i class="fas fa-play"></i> Start Test
+                        </button>
+                        <button class="btn btn-secondary" id="resetBtn">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button class="btn btn-accent" id="pauseBtn" disabled>
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </main>
+    
+    <footer class="footer">
+        &copy; 2025 Hero Typing | Timed Typing Challenge
+    </footer>
+
+    <script>
+        // Sentences for typing practice
+        const sentences = [
+            "The quick brown fox jumps over the lazy dog while avoiding obstacles in its path gracefully.",
+            "Pack my box with five dozen liquor jugs for the upcoming celebration and festivities.",
+            "How vexingly quick daft zebras jump over fences in the moonlight during summer nights!",
+            "Jackdaws love my big sphinx of quartz, especially when polished to a brilliant shine.",
+            "The five boxing wizards jump quickly to practice their magical moves before the tournament.",
+            "Crazy Frederick bought many very exquisite opal jewels at the auction for his collection.",
+            "Public junk dwarves quiz mighty fox nymphs about ancient traditions and forgotten lore.",
+            "Amazingly few discotheques provide jukeboxes with quality jazz selections these days.",
+            "The jovial physicist explored quantum mechanics during his midnight research sessions passionately.",
+            "Exquisite quartz jewelry pieces crafted by skilled artisans fetch premium prices internationally."
+        ];
+
+        // DOM elements
+        const typingText = document.getElementById('typingText');
+        const typingInput = document.getElementById('typingInput');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const timerDisplay = document.getElementById('timer');
+        const wpmDisplay = document.getElementById('wpm');
+        const accuracyDisplay = document.getElementById('accuracy');
+        const wordsDisplay = document.getElementById('words');
+        const charsDisplay = document.getElementById('chars');
+        const progressBar = document.getElementById('progressBar');
+        const timeOptions = document.querySelectorAll('.time-option');
+
+        // Variables
+        let currentSentence = '';
+        let timer;
+        let countdown;
+        let seconds = 0;
+        let totalSeconds = 60; // Default to 1 minute
+        let correctChars = 0;
+        let totalChars = 0;
+        let currentCharIndex = 0;
+        let testActive = false;
+        let testPaused = false;
+        let startTime;
+
+        // Initialize
+        function init() {
+            typingInput.value = '';
+            typingInput.disabled = true;
+            typingText.innerHTML = 'Select a time duration and click "Start Test" to begin your timed typing challenge. The text will appear here when the test starts.';
+            wpmDisplay.textContent = '0';
+            accuracyDisplay.textContent = '0%';
+            wordsDisplay.textContent = '0';
+            charsDisplay.textContent = '0';
+            progressBar.style.width = '0%';
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start Test';
+            startBtn.disabled = false;
+            pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+            pauseBtn.disabled = true;
+            currentCharIndex = 0;
+            testActive = false;
+            testPaused = false;
+            clearInterval(timer);
+            clearInterval(countdown);
+            updateTimerDisplay(totalSeconds);
+        }
+
+        // Update timer display
+        function updateTimerDisplay(seconds) {
+            const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const secs = (seconds % 60).toString().padStart(2, '0');
+            timerDisplay.textContent = `${mins}:${secs}`;
+        }
+
+        // Start countdown timer
+        function startCountdown() {
+            let remainingSeconds = totalSeconds;
+            updateTimerDisplay(remainingSeconds);
+            
+            countdown = setInterval(() => {
+                if (!testPaused) {
+                    remainingSeconds--;
+                    updateTimerDisplay(remainingSeconds);
+                    
+                    // Update progress bar
+                    const progress = ((totalSeconds - remainingSeconds) / totalSeconds) * 100;
+                    progressBar.style.width = `${progress}%`;
+                    
+                    if (remainingSeconds <= 0) {
+                        clearInterval(countdown);
+                        endTest();
+                    }
+                }
+            }, 1000);
+        }
+
+        // Start typing test
+        function startTyping() {
+            // Get random sentence
+            currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
+            
+            // Display sentence with spans for each character
+            typingText.innerHTML = '';
+            currentSentence.split('').forEach(char => {
+                const charSpan = document.createElement('span');
+                charSpan.textContent = char;
+                typingText.appendChild(charSpan);
+            });
+            
+            // Highlight first character
+            if (typingText.children.length > 0) {
+                typingText.children[0].classList.add('active');
+            }
+            
+            // Reset stats and enable input
+            typingInput.value = '';
+            typingInput.disabled = false;
+            typingInput.focus();
+            correctChars = 0;
+            totalChars = 0;
+            currentCharIndex = 0;
+            seconds = 0;
+            wordsDisplay.textContent = '0';
+            charsDisplay.textContent = '0';
+            progressBar.style.width = '0%';
+            
+            // Start timer
+            startTime = new Date();
+            timer = setInterval(updateStats, 100);
+            
+            // Start countdown
+            startCountdown();
+            
+            // Update buttons
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            testActive = true;
+            testPaused = false;
+        }
+
+        // Update stats
+        function updateStats() {
+            if (!testPaused) {
+                const currentTime = new Date();
+                seconds = (currentTime - startTime) / 1000;
+                
+                // Calculate WPM (5 characters = 1 word)
+                if (correctChars > 0) {
+                    const minutes = seconds / 60;
+                    const words = correctChars / 5;
+                    const wpm = Math.round(words / minutes);
+                    wpmDisplay.textContent = wpm;
+                }
+                
+                // Calculate accuracy
+                const accuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 0;
+                accuracyDisplay.textContent = `${accuracy}%`;
+            }
+        }
+
+        // Toggle pause
+        function togglePause() {
+            testPaused = !testPaused;
+            
+            if (testPaused) {
+                pauseBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
+                typingInput.disabled = true;
+                clearInterval(timer);
+            } else {
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                typingInput.disabled = false;
+                typingInput.focus();
+                startTime = new Date(new Date() - (seconds * 1000));
+                timer = setInterval(updateStats, 100);
+            }
+        }
+
+        // End test
+        function endTest() {
+            clearInterval(timer);
+            clearInterval(countdown);
+            typingInput.disabled = true;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            testActive = false;
+            testPaused = false;
+            
+            // Calculate final WPM
+            const minutes = seconds / 60;
+            const words = correctChars / 5;
+            const wpm = Math.round(words / minutes);
+            wpmDisplay.textContent = wpm;
+            
+            // Calculate accuracy
+            const accuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 0;
+            accuracyDisplay.textContent = `${accuracy}%`;
+            wordsDisplay.textContent = Math.round(words);
+            
+            // Show completion message
+            typingText.innerHTML = `<div style="text-align:center; padding:20px;">
+                <h3 style="color:#2ECC71">Time's Up!</h3>
+                <p>Your typing speed: <strong>${wpm} WPM</strong></p>
+                <p>Accuracy: <strong>${accuracy}%</strong></p>
+                <p>Words typed: <strong>${Math.round(words)}</strong></p>
+                <p>Click "Reset" to start a new test</p>
+            </div>`;
+        }
+
+        // Handle typing input
+        typingInput.addEventListener('input', (e) => {
+            if (testPaused) return;
+            
+            const inputVal = typingInput.value;
+            const currentChar = currentSentence[currentCharIndex];
+            
+            // Remove active class from current character
+            if (typingText.children[currentCharIndex]) {
+                typingText.children[currentCharIndex].classList.remove('active');
+            }
+            
+            if (inputVal[currentCharIndex] === currentChar) {
+                // Correct character
+                typingText.children[currentCharIndex].classList.add('correct');
+                typingText.children[currentCharIndex].classList.remove('incorrect');
+                correctChars++;
+            } else if (currentCharIndex < inputVal.length) {
+                // Incorrect character
+                typingText.children[currentCharIndex].classList.add('incorrect');
+                typingText.children[currentCharIndex].classList.remove('correct');
+            }
+            
+            totalChars = inputVal.length;
+            currentCharIndex = inputVal.length;
+            charsDisplay.textContent = totalChars;
+            wordsDisplay.textContent = Math.round(correctChars / 5);
+            
+            // Highlight current character
+            if (currentCharIndex < currentSentence.length) {
+                typingText.children[currentCharIndex].classList.add('active');
+            }
+            
+            // Move to next sentence if completed
+            if (currentCharIndex === currentSentence.length) {
+                // Get new sentence
+                currentSentence = sentences[Math.floor(Math.random() * sentences.length)];
+                
+                // Reset input and display new sentence
+                typingInput.value = '';
+                currentCharIndex = 0;
+                
+                // Display new sentence with spans for each character
+                typingText.innerHTML = '';
+                currentSentence.split('').forEach(char => {
+                    const charSpan = document.createElement('span');
+                    charSpan.textContent = char;
+                    typingText.appendChild(charSpan);
+                });
+                
+                // Highlight first character
+                if (typingText.children.length > 0) {
+                    typingText.children[0].classList.add('active');
+                }
+            }
+        });
+
+        // Time option selection
+        timeOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                timeOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                totalSeconds = parseInt(option.dataset.time);
+                updateTimerDisplay(totalSeconds);
+            });
+        });
+
+        // Event listeners
+        startBtn.addEventListener('click', startTyping);
+        resetBtn.addEventListener('click', init);
+        pauseBtn.addEventListener('click', togglePause);
+
+        // Menu toggle for mobile
+        document.querySelector('.menu-toggle').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('active');
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>

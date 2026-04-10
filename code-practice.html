@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hero Typing | Code Practice</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <i class="fas fa-keyboard logo-icon"></i>
+            <h1>Hero Typing</h1>
+        </a>
+        <div class="nav-links">
+            <a href="speed-test.html"><i class="fas fa-home"></i> Speed Test</a>
+            <a href="timed-test.html"><i class="fas fa-chart-line"></i> Timed Test</a>
+            <a href="quotes-practice.html"><i class="fas fa-trophy"></i> Quotes Practice</a>
+            <a href="code-practice.html" class="active"><i class="fas fa-info-circle"></i> Code Practice</a>
+        </div>
+    </nav>
+        
+    <!-- Content Area -->
+    <main class="content-area">
+        <div class="dashboard">
+            <section class="test-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-code"></i> Code Typing Practice</h2>
+                    <div class="buttons">
+                        <select class="language-select" id="languageSelect">
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="java">Java</option>
+                            <option value="php">Php</option>
+                            <option value="c">C</option>
+                            <option value="mysql">MySql</option>
+                            <option value="csharp">C#</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <p class="page-description">
+                    Practice typing real code snippets to improve your programming typing speed and accuracy. 
+                    Choose from multiple languages and difficulty levels.
+                </p>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-value" id="wpm">0</div>
+                        <div class="stat-label">WPM</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="accuracy">0%</div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="time">0</div>
+                        <div class="stat-label">Seconds</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="chars">0</div>
+                        <div class="stat-label">Characters</div>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                
+                <div class="difficulty-levels">
+                    <h3><i class="fas fa-sliders-h"></i> Difficulty Level</h3>
+                    <div class="levels-container">
+                        <button class="level active" data-level="beginner">Beginner</button>
+                        <button class="level" data-level="advanced">Advanced</button>
+                        <button class="level" data-level="expert">Expert</button>
+                    </div>
+                </div>
+                
+                <div class="code-display" id="codeDisplay">
+                    <pre><code id="codeSnippet">Select a language and difficulty to display a code snippet.</code></pre>
+                </div>
+                
+                <div class="typing-input-container">
+                    <textarea class="typing-input code-input" id="typingInput" placeholder="Click 'Start Coding' to begin typing..." disabled></textarea>
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-primary" id="startBtn">
+                        <i class="fas fa-play"></i> Start Coding
+                    </button>
+                    <button class="btn btn-secondary" id="resetBtn">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+                
+                <div class="completion-message" id="completionMessage" style="display: none;">
+                    <h3>Great Job!</h3>
+                    <p>You've completed this code snippet. Click "Reset" to try a new one!</p>
+                </div>
+            </section>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        &copy; 2025 Hero Typing | Code Practice
+    </footer>
+    
+    <script>
+        // Code snippets database (with examples for each language and difficulty)
+        const codeSnippets = {
+            javascript: {
+                beginner: [
+                    { code: "// Calculate the sum of two numbers\nfunction add(a, b) {\n  return a + b;\n}\n\nconst result = add(5, 7);\nconsole.log('Result:', result);" },
+                    { code: "// Check if a number is even\nfunction isEven(num) {\n  return num % 2 === 0;\n}\n\nconsole.log('Is 10 even?', isEven(10));\nconsole.log('Is 7 even?', isEven(7));" },
+                    { code: "// Find the maximum of two numbers\nfunction max(a, b) {\n  if (a > b) {\n    return a;\n  } else {\n    return b;\n  }\n}\n\nconsole.log('Max of 5 and 9:', max(5, 9));" },
+                    { code: "// Convert Fahrenheit to Celsius\nfunction fahrenheitToCelsius(f) {\n  return (f - 32) * 5/9;\n}\n\nconsole.log('32°F in Celsius:', fahrenheitToCelsius(32));" },
+                    { code: "// Reverse a string\nfunction reverseString(str) {\n  return str.split('').reverse().join('');\n}\n\nconsole.log('Reverse of \"hello\":', reverseString('hello'));" }
+                ],
+                advanced: [
+                    { code: "// Fibonacci sequence generator\nfunction fibonacci(n) {\n  const sequence = [0, 1];\n  for (let i = 2; i < n; i++) {\n    sequence.push(sequence[i-1] + sequence[i-2]);\n  }\n  return sequence;\n}\n\nconsole.log('First 10 Fibonacci numbers:', fibonacci(10));" },
+                    { code: "// Promise-based API call\nasync function fetchData(url) {\n  try {\n    const response = await fetch(url);\n    const data = await response.json();\n    return data;\n  } catch (error) {\n    console.error('Error fetching data:', error);\n    throw error;\n  }\n}\n\n// Example usage\n// fetchData('https://api.example.com/data')\n//   .then(data => console.log(data));" },
+                    { code: "// Higher-order function example\nfunction createMultiplier(factor) {\n  return function(number) {\n    return number * factor;\n  };\n}\n\nconst double = createMultiplier(2);\nconst triple = createMultiplier(3);\n\nconsole.log('Double of 5:', double(5));\nconsole.log('Triple of 5:', triple(5));" },
+                    { code: "// Debounce function implementation\nfunction debounce(func, delay) {\n  let timeoutId;\n  return function(...args) {\n    clearTimeout(timeoutId);\n    timeoutId = setTimeout(() => {\n      func.apply(this, args);\n    }, delay);\n  };\n}\n\n// Example usage\n// const debouncedHandler = debounce(() => console.log('Resized'), 300);\n// window.addEventListener('resize', debouncedHandler);" },
+                    { code: "// Array flattening recursively\nfunction flattenArray(arr) {\n  return arr.reduce((flat, toFlatten) => {\n    return flat.concat(Array.isArray(toFlatten) \n      ? flattenArray(toFlatten) \n      : toFlatten;\n  }, []);\n}\n\nconst nested = [1, [2, [3, [4]], 5];\nconsole.log('Flattened array:', flattenArray(nested));" }
+                ],
+                expert: [
+                    { code: "// Custom implementation of Array.map\nfunction customMap(arr, callback) {\n  const result = [];\n  for (let i = 0; i < arr.length; i++) {\n    result.push(callback(arr[i], i, arr));\n  }\n  return result;\n}\n\nconst numbers = [1, 2, 3, 4];\nconst squared = customMap(numbers, num => num * num);\nconsole.log('Squared numbers:', squared);" },
+                    { code: "// Binary search algorithm\nfunction binarySearch(arr, target) {\n  let left = 0;\n  let right = arr.length - 1;\n  \n  while (left <= right) {\n    const mid = Math.floor((left + right) / 2);\n    \n    if (arr[mid] === target) {\n      return mid;\n    }\n    \n    if (arr[mid] < target) {\n      left = mid + 1;\n    } else {\n      right = mid - 1;\n    }\n  }\n  \n  return -1;\n}\n\nconst sortedArr = [1, 3, 5, 7, 9, 11];\nconsole.log('Index of 7:', binarySearch(sortedArr, 7));" },
+                    { code: "// Observer pattern implementation\nclass Observable {\n  constructor() {\n    this.observers = [];\n  }\n  \n  subscribe(fn) {\n    this.observers.push(fn);\n  }\n  \n  unsubscribe(fn) {\n    this.observers = this.observers.filter(observer => observer !== fn);\n  }\n  \n  notify(data) {\n    this.observers.forEach(observer => observer(data));\n  }\n}\n\n// Example usage\n// const observable = new Observable();\n// observable.subscribe(data => console.log('Observer 1:', data));\n// observable.notify('Hello observers!');" },
+                    { code: "// Memoization helper function\nfunction memoize(fn) {\n  const cache = new Map();\n  return function(...args) {\n    const key = JSON.stringify(args);\n    if (cache.has(key)) {\n      return cache.get(key);\n    }\n    const result = fn.apply(this, args);\n    cache.set(key, result);\n    return result;\n  };\n}\n\n// Example usage\n// const memoizedAdd = memoize((a, b) => {\n//   console.log('Calculating...');\n//   return a + b;\n// });\n// console.log(memoizedAdd(2, 3)); // Calculates\n// console.log(memoizedAdd(2, 3)); // Uses cache" },
+                    { code: "// Web worker implementation\n// main.js\nconst worker = new Worker('worker.js');\nworker.postMessage({ type: 'CALCULATE', data: 1000000 });\nworker.onmessage = function(event) {\n  console.log('Result from worker:', event.data);\n};\n\n// worker.js\nself.onmessage = function(event) {\n  if (event.data.type === 'CALCULATE') {\n    const result = heavyCalculation(event.data.data);\n    self.postMessage(result);\n  }\n};\n\nfunction heavyCalculation(n) {\n  let sum = 0;\n  for (let i = 0; i < n; i++) {\n    sum += Math.sqrt(i);\n  }\n  return sum;\n}" }
+                ]
+            },
+            python: {
+                beginner: [
+                    { code: "# Calculate the sum of two numbers\ndef add(a, b):\n    return a + b\n\nresult = add(5, 7)\nprint('Result:', result)" },
+                    { code: "# Check if a number is even\ndef is_even(num):\n    return num % 2 == 0\n\nprint('Is 10 even?', is_even(10))\nprint('Is 7 even?', is_even(7))" },
+                    { code: "# Find the maximum of two numbers\ndef max_num(a, b):\n    if a > b:\n        return a\n    else:\n        return b\n\nprint('Max of 5 and 9:', max_num(5, 9))" },
+                    { code: "# Convert Fahrenheit to Celsius\ndef fahrenheit_to_celsius(f):\n    return (f - 32) * 5/9\n\nprint('32°F in Celsius:', fahrenheit_to_celsius(32))" },
+                    { code: "# Reverse a string\ndef reverse_string(s):\n    return s[::-1]\n\nprint('Reverse of \"hello\":', reverse_string('hello'))" }
+                ],
+                advanced: [
+                    { code: "# Fibonacci sequence generator\ndef fibonacci(n):\n    sequence = [0, 1]\n    for i in range(2, n):\n        sequence.append(sequence[i-1] + sequence[i-2])\n    return sequence\n\nprint('First 10 Fibonacci numbers:', fibonacci(10))" },
+                    { code: "# Context manager example\nclass Timer:\n    def __enter__(self):\n        import time\n        self.start = time.time()\n        return self\n\n    def __exit__(self, *args):\n        self.end = time.time()\n        self.interval = self.end - self.start\n        print(f'Elapsed time: {self.interval:.2f} seconds')\n\n# Example usage\n# with Timer() as t:\n#     # Some time-consuming operation\n#     for _ in range(1000000):\n#         pass" },
+                    { code: "# Decorator example\ndef log_decorator(func):\n    def wrapper(*args, **kwargs):\n        print(f'Calling {func.__name__} with args: {args}, kwargs: {kwargs}')\n        result = func(*args, **kwargs)\n        print(f'{func.__name__} returned: {result}')\n        return result\n    return wrapper\n\n@log_decorator\ndef add(a, b):\n    return a + b\n\nprint('Sum:', add(5, 3))" },
+                    { code: "# Generator function\ndef fibonacci_generator(n):\n    a, b = 0, 1\n    for _ in range(n):\n        yield a\n        a, b = b, a + b\n\n# Example usage\n# for num in fibonacci_generator(10):\n#     print(num, end=' ')" },
+                    { code: "# List comprehension with condition\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\neven_squares = [x**2 for x in numbers if x % 2 == 0]\nprint('Squares of even numbers:', even_squares)" }
+                ],
+                expert: [
+                    { code: "# Metaclass example\nclass SingletonMeta(type):\n    _instances = {}\n    \n    def __call__(cls, *args, **kwargs):\n        if cls not in cls._instances:\n            cls._instances[cls] = super().__call__(*args, **kwargs)\n        return cls._instances[cls]\n\nclass Singleton(metaclass=SingletonMeta):\n    def __init__(self, value):\n        self.value = value\n\n# Example usage\n# s1 = Singleton(10)\n# s2 = Singleton(20)\n# print(s1.value, s2.value)  # Both will be 10" },
+                    { code: "# Asyncio example\nimport asyncio\n\nasync def count():\n    print('One')\n    await asyncio.sleep(1)\n    print('Two')\n\nasync def main():\n    await asyncio.gather(count(), count(), count())\n\n# Run the asyncio program\n# asyncio.run(main())" },
+                    { code: "# Custom context manager using generator\nfrom contextlib import contextmanager\n\n@contextmanager\ndef open_file(path, mode):\n    try:\n        file = open(path, mode)\n        yield file\n    finally:\n        file.close()\n\n# Example usage\n# with open_file('example.txt', 'w') as f:\n#     f.write('Hello, context manager!')" },
+                    { code: "# Multiprocessing example\nimport multiprocessing\nimport time\n\ndef worker_function(num):\n    print(f'Worker {num} started')\n    time.sleep(2)\n    print(f'Worker {num} finished')\n\nif __name__ == '__main__':\n    processes = []\n    for i in range(3):\n        p = multiprocessing.Process(target=worker_function, args=(i,))\n        processes.append(p)\n        p.start()\n    \n    for p in processes:\n        p.join()\n    print('All processes completed')" },
+                    { code: "# Decorator with arguments\ndef repeat(num_times):\n    def decorator_repeat(func):\n        def wrapper(*args, **kwargs):\n            for _ in range(num_times):\n                result = func(*args, **kwargs)\n            return result\n        return wrapper\n    return decorator_repeat\n\n@repeat(num_times=3)\ndef greet(name):\n    print(f'Hello {name}')\n\n# Calling the decorated function\n# greet('Alice')" }
+                ]
+            },
+
+            java: {
+                beginner: [
+                    { code: "// Hello World program\npublic class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, World!\");\n    }\n}" },
+                    { code: "// Calculate factorial of a number\npublic class Factorial {\n    public static void main(String[] args) {\n        int num = 5;\n        long factorial = 1;\n        for(int i = 1; i <= num; ++i) {\n            factorial *= i;\n        }\n        System.out.printf(\"Factorial of %d = %d\", num, factorial);\n    }\n}" },
+                    { code: "// Check if a number is prime\npublic class PrimeCheck {\n    public static void main(String[] args) {\n        int num = 29;\n        boolean isPrime = true;\n        \n        for (int i = 2; i <= num/2; ++i) {\n            if (num % i == 0) {\n                isPrime = false;\n                break;\n            }\n        }\n        \n        if (isPrime)\n            System.out.println(num + \" is a prime number.\");\n        else\n            System.out.println(num + \" is not a prime number.\");\n    }\n}" },
+                    { code: "// Reverse a string\npublic class StringReverse {\n    public static void main(String[] args) {\n        String str = \"Hello World\";\n        StringBuilder reversed = new StringBuilder();\n        \n        for (int i = str.length() - 1; i >= 0; i--) {\n            reversed.append(str.charAt(i));\n        }\n        \n        System.out.println(\"Reversed string: \" + reversed);\n    }\n}" },
+                    { code: "// Simple calculator\nimport java.util.Scanner;\n\npublic class Calculator {\n    public static void main(String[] args) {\n        Scanner scanner = new Scanner(System.in);\n        \n        System.out.print(\"Enter first number: \");\n        double num1 = scanner.nextDouble();\n        \n        System.out.print(\"Enter second number: \");\n        double num2 = scanner.nextDouble();\n        \n        System.out.print(\"Enter operator (+, -, *, /): \");\n        char operator = scanner.next().charAt(0);\n        \n        double result;\n        switch(operator) {\n            case '+':\n                result = num1 + num2;\n                break;\n            case '-':\n                result = num1 - num2;\n                break;\n            case '*':\n                result = num1 * num2;\n                break;\n            case '/':\n                result = num1 / num2;\n                break;\n            default:\n                System.out.println(\"Invalid operator!\");\n                return;\n        }\n        \n        System.out.println(num1 + \" \" + operator + \" \" + num2 + \" = \" + result);\n    }\n}" }
+                ],
+                advanced: [
+                    { code: "// Binary Search Algorithm\npublic class BinarySearch {\n    public static int binarySearch(int[] arr, int target) {\n        int left = 0;\n        int right = arr.length - 1;\n        \n        while (left <= right) {\n            int mid = left + (right - left) / 2;\n            \n            if (arr[mid] == target) {\n                return mid;\n            }\n            \n            if (arr[mid] < target) {\n                left = mid + 1;\n            } else {\n                right = mid - 1;\n            }\n        }\n        \n        return -1;\n    }\n    \n    public static void main(String[] args) {\n        int[] arr = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};\n        int target = 23;\n        int result = binarySearch(arr, target);\n        \n        if (result == -1) {\n            System.out.println(\"Element not found\");\n        } else {\n            System.out.println(\"Element found at index \" + result);\n        }\n    }\n}" },
+                    { code: "// Multithreading example\nclass ThreadExample extends Thread {\n    public void run() {\n        for (int i = 1; i <= 5; i++) {\n            System.out.println(Thread.currentThread().getName() + \": \" + i);\n            try {\n                Thread.sleep(500);\n            } catch (InterruptedException e) {\n                e.printStackTrace();\n            }\n        }\n    }\n    \n    public static void main(String[] args) {\n        ThreadExample t1 = new ThreadExample();\n        ThreadExample t2 = new ThreadExample();\n        \n        t1.setName(\"Thread 1\");\n        t2.setName(\"Thread 2\");\n        \n        t1.start();\n        t2.start();\n    }\n}" },
+                    { code: "// Singleton Pattern Implementation\npublic class Singleton {\n    private static Singleton instance;\n    \n    private Singleton() {}\n    \n    public static Singleton getInstance() {\n        if (instance == null) {\n            synchronized (Singleton.class) {\n                if (instance == null) {\n                    instance = new Singleton();\n                }\n            }\n        }\n        return instance;\n    }\n    \n    public void showMessage() {\n        System.out.println(\"Hello from Singleton!\");\n    }\n    \n    public static void main(String[] args) {\n        Singleton singleton = Singleton.getInstance();\n        singleton.showMessage();\n    }\n}" },
+                    { code: "// Lambda Expressions and Stream API\nimport java.util.Arrays;\nimport java.util.List;\n\npublic class LambdaExample {\n    public static void main(String[] args) {\n        List<String> languages = Arrays.asList(\n            \"Java\", \"Python\", \"JavaScript\", \"C++\", \"Ruby\");\n        \n        // Using lambda expression\n        System.out.println(\"Languages starting with 'J':\");\n        languages.stream()\n                 .filter(lang -> lang.startsWith(\"J\"))\n                 .forEach(System.out::println);\n        \n        // Using method reference\n        System.out.println(\"\\nAll languages in uppercase:\");\n        languages.stream()\n                 .map(String::toUpperCase)\n                 .forEach(System.out::println);\n    }\n}" },
+                    { code: "// Factory Pattern Implementation\ninterface Shape {\n    void draw();\n}\n\nclass Circle implements Shape {\n    public void draw() {\n        System.out.println(\"Drawing a Circle\");\n    }\n}\n\nclass Rectangle implements Shape {\n    public void draw() {\n        System.out.println(\"Drawing a Rectangle\");\n    }\n}\n\nclass ShapeFactory {\n    public Shape getShape(String shapeType) {\n        if (shapeType == null) {\n            return null;\n        }\n        if (shapeType.equalsIgnoreCase(\"CIRCLE\")) {\n            return new Circle();\n        } else if (shapeType.equalsIgnoreCase(\"RECTANGLE\")) {\n            return new Rectangle();\n        }\n        return null;\n    }\n}\n\npublic class FactoryPatternDemo {\n    public static void main(String[] args) {\n        ShapeFactory shapeFactory = new ShapeFactory();\n        \n        Shape circle = shapeFactory.getShape(\"CIRCLE\");\n        circle.draw();\n        \n        Shape rectangle = shapeFactory.getShape(\"RECTANGLE\");\n        rectangle.draw();\n    }\n}" }
+                ],
+                expert: [
+                    { code: "// Custom Annotation\nimport java.lang.annotation.*;\n\n@Retention(RetentionPolicy.RUNTIME)\n@Target(ElementType.METHOD)\n@interface MyAnnotation {\n    String value() default \"Default value\";\n    int count() default 0;\n}\n\nclass AnnotationTest {\n    @MyAnnotation(value = \"Test method\", count = 5)\n    public void testMethod() {\n        System.out.println(\"This is a test method\");\n    }\n    \n    public static void main(String[] args) throws Exception {\n        AnnotationTest obj = new AnnotationTest();\n        \n        // Accessing annotation using reflection\n        Class<?> c = obj.getClass();\n        java.lang.reflect.Method method = c.getMethod(\"testMethod\");\n        \n        if (method.isAnnotationPresent(MyAnnotation.class)) {\n            MyAnnotation annotation = method.getAnnotation(MyAnnotation.class);\n            System.out.println(\"Annotation value: \" + annotation.value());\n            System.out.println(\"Annotation count: \" + annotation.count());\n        }\n    }\n}" },
+                    { code: "// Java Generics with Bounded Type\nclass Stats<T extends Number> {\n    T[] nums;\n    \n    Stats(T[] o) {\n        nums = o;\n    }\n    \n    double average() {\n        double sum = 0.0;\n        for (T num : nums) {\n            sum += num.doubleValue();\n        }\n        return sum / nums.length;\n    }\n    \n    // Wildcard argument\n    boolean sameAverage(Stats<?> ob) {\n        return average() == ob.average();\n    }\n}\n\npublic class BoundedGenerics {\n    public static void main(String[] args) {\n        Integer[] intNums = {1, 2, 3, 4, 5};\n        Stats<Integer> intStats = new Stats<>(intNums);\n        System.out.println(\"Integer average: \" + intStats.average());\n        \n        Double[] doubleNums = {1.1, 2.2, 3.3, 4.4, 5.5};\n        Stats<Double> doubleStats = new Stats<>(doubleNums);\n        System.out.println(\"Double average: \" + doubleStats.average());\n        \n        System.out.println(\"Same average? \" + intStats.sameAverage(doubleStats));\n    }\n}" },
+                    { code: "// Java Reflection API\nimport java.lang.reflect.*;\n\nclass ReflectionExample {\n    private String name;\n    \n    public ReflectionExample() {\n        this.name = \"Default\";\n    }\n    \n    public ReflectionExample(String name) {\n        this.name = name;\n    }\n    \n    public void display() {\n        System.out.println(\"Name: \" + name);\n    }\n    \n    private void privateMethod() {\n        System.out.println(\"This is a private method\");\n    }\n}\n\npublic class ReflectionDemo {\n    public static void main(String[] args) throws Exception {\n        // Create instance using reflection\n        Class<?> c = Class.forName(\"ReflectionExample\");\n        ReflectionExample obj = (ReflectionExample) c.getDeclaredConstructor().newInstance();\n        \n        // Access private field\n        Field field = c.getDeclaredField(\"name\");\n        field.setAccessible(true);\n        field.set(obj, \"Reflection API\");\n        \n        // Call public method\n        Method displayMethod = c.getMethod(\"display\");\n        displayMethod.invoke(obj);\n        \n        // Call private method\n        Method privateMethod = c.getDeclaredMethod(\"privateMethod\");\n        privateMethod.setAccessible(true);\n        privateMethod.invoke(obj);\n    }\n}" },
+                    { code: "// Java Modules (JPMS)\n// module-info.java\nmodule com.example.myapp {\n    requires java.base;\n    requires java.logging;\n    exports com.example.mypackage;\n}\n\n// Main.java\npackage com.example.mypackage;\n\nimport java.util.logging.*;\n\npublic class Main {\n    private static final Logger LOGGER = Logger.getLogger(Main.class.getName());\n    \n    public static void main(String[] args) {\n        LOGGER.info(\"Starting the application\");\n        System.out.println(\"Hello from Java Module System!\");\n        LOGGER.info(\"Application finished\");\n    }\n}" },
+                    { code: "// Java Flight Recorder (JFR)\nimport jdk.jfr.*;\n\n@Name(\"com.example.CustomEvent\")\n@Label(\"Custom Event\")\n@Description(\"A custom event for demonstration\")\nclass CustomEvent extends Event {\n    @Label(\"Message\")\n    String message;\n    \n    @Label(\"Value\")\n    int value;\n}\n\npublic class JFRExample {\n    public static void main(String[] args) {\n        for (int i = 0; i < 100; i++) {\n            CustomEvent event = new CustomEvent();\n            event.message = \"Processing iteration \" + i;\n            event.value = i;\n            event.begin();\n            // Simulate work\n            try {\n                Thread.sleep(50);\n            } catch (InterruptedException e) {\n                e.printStackTrace();\n            }\n            event.commit();\n        }\n    }\n}" }
+                ]
+            },
+            cpp: {
+                beginner: [
+                    { code: "// Hello World in C++\n#include <iostream>\n\nint main() {\n    std::cout << \"Hello, World!\" << std::endl;\n    return 0;\n}" },
+                    { code: "// Calculate factorial\n#include <iostream>\n\nint factorial(int n) {\n    if (n == 0 || n == 1)\n        return 1;\n    else\n        return n * factorial(n - 1);\n}\n\nint main() {\n    int num = 5;\n    std::cout << \"Factorial of \" << num << \" = \" << factorial(num) << std::endl;\n    return 0;\n}" },
+                    { code: "// Check if number is prime\n#include <iostream>\n#include <cmath>\n\nbool isPrime(int n) {\n    if (n <= 1)\n        return false;\n    for (int i = 2; i <= sqrt(n); i++) {\n        if (n % i == 0)\n            return false;\n    }\n    return true;\n}\n\nint main() {\n    int num = 29;\n    if (isPrime(num))\n        std::cout << num << \" is a prime number.\" << std::endl;\n    else\n        std::cout << num << \" is not a prime number.\" << std::endl;\n    return 0;\n}" },
+                    { code: "// Simple calculator\n#include <iostream>\n\nint main() {\n    char op;\n    double num1, num2;\n    \n    std::cout << \"Enter operator (+, -, *, /): \";\n    std::cin >> op;\n    \n    std::cout << \"Enter two numbers: \";\n    std::cin >> num1 >> num2;\n    \n    switch(op) {\n        case '+':\n            std::cout << num1 << \" + \" << num2 << \" = \" << num1 + num2 << std::endl;\n            break;\n        case '-':\n            std::cout << num1 << \" - \" << num2 << \" = \" << num1 - num2 << std::endl;\n            break;\n        case '*':\n            std::cout << num1 << \" * \" << num2 << \" = \" << num1 * num2 << std::endl;\n            break;\n        case '/':\n            if (num2 != 0)\n                std::cout << num1 << \" / \" << num2 << \" = \" << num1 / num2 << std::endl;\n            else\n                std::cout << \"Error! Division by zero.\" << std::endl;\n            break;\n        default:\n            std::cout << \"Invalid operator!\" << std::endl;\n    }\n    \n    return 0;\n}" },
+                    { code: "// Reverse a string\n#include <iostream>\n#include <string>\n#include <algorithm>\n\nint main() {\n    std::string str = \"Hello World\";\n    \n    // Using built-in reverse\n    std::string reversed = str;\n    std::reverse(reversed.begin(), reversed.end());\n    std::cout << \"Reversed string: \" << reversed << std::endl;\n    \n    // Manual reverse\n    std::string manualReversed;\n    for (int i = str.length() - 1; i >= 0; i--) {\n        manualReversed += str[i];\n    }\n    std::cout << \"Manually reversed: \" << manualReversed << std::endl;\n    \n    return 0;\n}" }
+                ],
+                advanced: [
+                    { code: "// Smart Pointers\n#include <iostream>\n#include <memory>\n\nclass MyClass {\npublic:\n    MyClass() {\n        std::cout << \"MyClass constructed\" << std::endl;\n    }\n    \n    ~MyClass() {\n        std::cout << \"MyClass destroyed\" << std::endl;\n    }\n    \n    void sayHello() {\n        std::cout << \"Hello from MyClass!\" << std::endl;\n    }\n};\n\nint main() {\n    // Unique pointer\n    std::unique_ptr<MyClass> uniquePtr = std::make_unique<MyClass>();\n    uniquePtr->sayHello();\n    \n    // Shared pointer\n    std::shared_ptr<MyClass> sharedPtr1 = std::make_shared<MyClass>();\n    {\n        std::shared_ptr<MyClass> sharedPtr2 = sharedPtr1;\n        sharedPtr2->sayHello();\n        std::cout << \"Reference count: \" << sharedPtr1.use_count() << std::endl;\n    }\n    std::cout << \"Reference count: \" << sharedPtr1.use_count() << std::endl;\n    \n    return 0;\n}" },
+                    { code: "// Multithreading\n#include <iostream>\n#include <thread>\n#include <vector>\n#include <mutex>\n\nstd::mutex mtx;\n\nvoid printThreadId(int id) {\n    std::lock_guard<std::mutex> lock(mtx);\n    std::cout << \"Thread #\" << id << \" executing\" << std::endl;\n}\n\nint main() {\n    std::vector<std::thread> threads;\n    \n    for (int i = 0; i < 5; i++) {\n        threads.emplace_back(printThreadId, i);\n    }\n    \n    for (auto &t : threads) {\n        t.join();\n    }\n    \n    return 0;\n}" },
+                    { code: "// Template Metaprogramming\n#include <iostream>\n\ntemplate <int N>\nstruct Factorial {\n    static const int value = N * Factorial<N - 1>::value;\n};\n\ntemplate <>\nstruct Factorial<0> {\n    static const int value = 1;\n};\n\nint main() {\n    const int fact5 = Factorial<5>::value;\n    std::cout << \"Factorial of 5 is \" << fact5 << std::endl;\n    return 0;\n}" },
+                    { code: "// Lambda Expressions\n#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> numbers = {5, 2, 8, 3, 1, 9, 4};\n    \n    // Sort using lambda\n    std::sort(numbers.begin(), numbers.end(), [](int a, int b) {\n        return a < b;\n    });\n    \n    std::cout << \"Sorted numbers: \";\n    for (int num : numbers) {\n        std::cout << num << \" \";\n    }\n    std::cout << std::endl;\n    \n    // Filter even numbers\n    std::vector<int> evenNumbers;\n    std::copy_if(numbers.begin(), numbers.end(), std::back_inserter(evenNumbers), \n        [](int num) { return num % 2 == 0; });\n    \n    std::cout << \"Even numbers: \";\n    for (int num : evenNumbers) {\n        std::cout << num << \" \";\n    }\n    std::cout << std::endl;\n    \n    return 0;\n}" },
+                    { code: "// Move Semantics\n#include <iostream>\n#include <vector>\n\nclass Resource {\n    int *data;\n    size_t size;\npublic:\n    Resource(size_t s) : size(s), data(new int[s]) {\n        std::cout << \"Resource allocated\" << std::endl;\n    }\n    \n    // Move constructor\n    Resource(Resource&& other) noexcept \n        : data(other.data), size(other.size) {\n        other.data = nullptr;\n        other.size = 0;\n        std::cout << \"Resource moved\" << std::endl;\n    }\n    \n    // Move assignment\n    Resource& operator=(Resource&& other) noexcept {\n        if (this != &other) {\n            delete[] data;\n            data = other.data;\n            size = other.size;\n            other.data = nullptr;\n            other.size = 0;\n            std::cout << \"Resource move assigned\" << std::endl;\n        }\n        return *this;\n    }\n    \n    ~Resource() {\n        delete[] data;\n        std::cout << \"Resource freed\" << std::endl;\n    }\n};\n\nint main() {\n    Resource res1(100);\n    Resource res2 = std::move(res1); // Move constructor\n    \n    Resource res3(200);\n    res3 = std::move(res2); // Move assignment\n    \n    return 0;\n}" }
+                ],
+                expert: [
+                    { code: "// Concept-based Polymorphism\n#include <iostream>\n#include <concepts>\n\ntemplate <typename T>\nconcept Drawable = requires(T t) {\n    { t.draw() } -> std::same_as<void>;\n};\n\nclass Circle {\npublic:\n    void draw() {\n        std::cout << \"Drawing a circle\" << std::endl;\n    }\n};\n\nclass Square {\npublic:\n    void draw() {\n        std::cout << \"Drawing a square\" << std::endl;\n    }\n};\n\ntemplate <Drawable T>\nvoid drawShape(T& shape) {\n    shape.draw();\n}\n\nint main() {\n    Circle circle;\n    Square square;\n    \n    drawShape(circle);\n    drawShape(square);\n    \n    return 0;\n}" },
+                    { code: "// Coroutines\n#include <iostream>\n#include <coroutine>\n\ngenerator<int> range(int start, int end) {\n    for (int i = start; i < end; i++) {\n        co_yield i;\n    }\n}\n\nint main() {\n    for (int i : range(1, 10)) {\n        std::cout << i << \" \";\n    }\n    std::cout << std::endl;\n    return 0;\n}" },
+                    { code: "// Custom Ranges\n#include <iostream>\n#include <ranges>\n#include <vector>\n\nint main() {\n    std::vector<int> numbers = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};\n    \n    // Filter even numbers and square them\n    auto result = numbers \n        | std::views::filter([](int n) { return n % 2 == 0; })\n        | std::views::transform([](int n) { return n * n; });\n    \n    for (int num : result) {\n        std::cout << num << \" \";\n    }\n    std::cout << std::endl;\n    \n    return 0;\n}" },
+                    { code: "// Modules (C++20)\n// math.cppm\nmodule;\n\nexport module math;\n\nexport namespace math {\n    int add(int a, int b) {\n        return a + b;\n    }\n    \n    int multiply(int a, int b) {\n        return a * b;\n    }\n}\n\n// main.cpp\nimport math;\n#include <iostream>\n\nint main() {\n    std::cout << \"5 + 3 = \" << math::add(5, 3) << std::endl;\n    std::cout << \"5 * 3 = \" << math::multiply(5, 3) << std::endl;\n    return 0;\n}" },
+                    { code: "// Compile-time String Manipulation\n#include <iostream>\n\ntemplate <char... Chars>\nstruct ConstString {\n    static constexpr char value[] = {Chars..., '\\0'};\n};\n\ntemplate <typename Str>\nstruct StringLength;\n\ntemplate <char... Chars>\nstruct StringLength<ConstString<Chars...>> {\n    static constexpr size_t value = sizeof...(Chars);\n};\n\ntemplate <typename Str1, typename Str2>\nstruct ConcatStrings;\n\ntemplate <char... Chars1, char... Chars2>\nstruct ConcatStrings<ConstString<Chars1...>, ConstString<Chars2...>> {\n    using type = ConstString<Chars1..., Chars2...>;\n};\n\nint main() {\n    using Hello = ConstString<'H', 'e', 'l', 'l', 'o'>;\n    using World = ConstString<' ', 'W', 'o', 'r', 'l', 'd'>;\n    \n    using HelloWorld = ConcatStrings<Hello, World>::type;\n    \n    std::cout << HelloWorld::value << std::endl;\n    std::cout << \"Length: \" << StringLength<HelloWorld>::value << std::endl;\n    \n    return 0;\n}" }
+                ],
+            },
+            php: {
+                beginner: [
+                    {code: "<?php\n// Calculate the sum of two numbers\nfunction add($a, $b) {\n    return $a + $b;\n}\n\n$result = add(5, 7);\necho 'Result: ' . $result;\n?>"},
+                    {code: "<?php\n// Check if a number is even\nfunction isEven($num) {\n    return $num % 2 === 0;\n}\n\necho 'Is 10 even? ' . (isEven(10) ? 'true' : 'false') . \"\\n\";\necho 'Is 7 even? ' . (isEven(7) ? 'true' : 'false');\n?>"},
+                    {code: "<?php\n// Find the maximum of two numbers\nfunction maxNum($a, $b) {\n    if ($a > $b) {\n        return $a;\n    } else {\n        return $b;\n    }\n}\n\necho 'Max of 5 and 9: ' . maxNum(5, 9);\n?>"},
+                    {code: "<?php\n// Convert Fahrenheit to Celsius\nfunction fahrenheitToCelsius($f) {\n    return ($f - 32) * 5/9;\n}\n\necho '32°F in Celsius: ' . fahrenheitToCelsius(32);\n?>"},
+                    {code: "<?php\n// Reverse a string\nfunction reverseString($str) {\n    return strrev($str);\n}\n\necho 'Reverse of \"hello\": ' . reverseString('hello');\n?>"}
+                ],
+                advanced: [
+                    {code: "<?php\n// Fibonacci sequence generator\nfunction fibonacci($n) {\n    $sequence = [0, 1];\n    for ($i = 2; $i < $n; $i++) {\n        $sequence[] = $sequence[$i-1] + $sequence[$i-2];\n    }\n    return $sequence;\n}\n\nprint_r(fibonacci(10));\n?>"},
+                    {code: "<?php\n// PDO database connection and prepared statement\n$dsn = 'mysql:host=localhost;dbname=testdb;charset=utf8';\n$username = 'root';\n$password = '';\n\ntry {\n    $pdo = new PDO($dsn, $username, $password);\n    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);\n    \n    $stmt = $pdo->prepare('SELECT * FROM users WHERE email = :email');\n    $stmt->execute(['email' => 'user@example.com']);\n    $user = $stmt->fetch(PDO::FETCH_ASSOC);\n    print_r($user);\n} catch (PDOException $e) {\n    echo 'Connection failed: ' . $e->getMessage();\n}\n?>"},
+                    {code: "<?php\n// Higher-order function example\nfunction createMultiplier($factor) {\n    return function($number) use ($factor) {\n        return $number * $factor;\n    };\n}\n\n$double = createMultiplier(2);\n$triple = createMultiplier(3);\n\necho 'Double of 5: ' . $double(5) . \"\\n\";\necho 'Triple of 5: ' . $triple(5);\n?>"},
+                    {code: "<?php\n// Simple MVC-like routing example\n$requestUri = $_SERVER['REQUEST_URI'];\n$method = $_SERVER['REQUEST_METHOD'];\n\nswitch (true) {\n    case $requestUri === '/users' && $method === 'GET':\n        echo 'List all users';\n        break;\n    case preg_match('/\\/users\\/(\\d+)/', $requestUri, $matches) && $method === 'GET':\n        echo 'Show user with id ' . $matches[1];\n        break;\n    case $requestUri === '/users' && $method === 'POST':\n        echo 'Create a new user';\n        break;\n    default:\n        http_response_code(404);\n        echo '404 Not Found';\n}\n?>"},
+                    {code: "<?php\n// Error handling with try-catch and custom exception\nclass ValidationException extends Exception {}\n\nfunction validateAge($age) {\n    if ($age < 0) {\n        throw new ValidationException('Age cannot be negative.');\n    }\n    if ($age < 18) {\n        throw new ValidationException('Must be at least 18 years old.');\n    }\n    return true;\n}\n\ntry {\n    validateAge(16);\n} catch (ValidationException $e) {\n    echo 'Validation error: ' . $e->getMessage();\n} catch (Exception $e) {\n    echo 'General error: ' . $e->getMessage();\n}\n?>"}
+                ],
+                expert: [
+                    {code: "<?php\n// Generator for large dataset memory efficiency\nfunction readLargeFile($filename) {\n    $handle = fopen($filename, 'r');\n    if (!$handle) {\n        return;\n    }\n    while (($line = fgets($handle)) !== false) {\n        yield $line;\n    }\n    fclose($handle);\n}\n\nforeach (readLargeFile('huge.log') as $line) {\n    // process line without loading whole file into memory\n    echo substr($line, 0, 50) . \"\\n\";\n}\n?>"},
+                    {code: "<?php\n// Trait usage for code reuse\ninterface LoggerInterface {\n    public function log($message);\n}\n\ntrait FileLoggerTrait {\n    protected $logFile = 'app.log';\n    \n    public function log($message) {\n        $timestamp = date('Y-m-d H:i:s');\n        file_put_contents($this->logFile, \"[$timestamp] $message\\n\", FILE_APPEND);\n    }\n}\n\nclass UserService implements LoggerInterface {\n    use FileLoggerTrait;\n    \n    public function createUser($name) {\n        // user creation logic\n        $this->log(\"User created: $name\");\n    }\n}\n\n$service = new UserService();\n$service->createUser('Alice');\n?>"},
+                    {code: "<?php\n// Simple dependency injection container\nclass Container {\n    private $bindings = [];\n    \n    public function bind($abstract, $concrete = null) {\n        if ($concrete === null) {\n            $concrete = $abstract;\n        }\n        $this->bindings[$abstract] = $concrete;\n    }\n    \n    public function make($abstract) {\n        $concrete = $this->bindings[$abstract] ?? $abstract;\n        if (is_callable($concrete)) {\n            return $concrete($this);\n        }\n        return $this->resolve($concrete);\n    }\n    \n    private function resolve($class) {\n        $reflection = new ReflectionClass($class);\n        if (!$reflection->isInstantiable()) {\n            throw new Exception(\"Class $class is not instantiable\");\n        }\n        $constructor = $reflection->getConstructor();\n        if (!$constructor) {\n            return $reflection->newInstance();\n        }\n        $parameters = $constructor->getParameters();\n        $dependencies = [];\n        foreach ($parameters as $param) {\n            $type = $param->getType();\n            if ($type && !$type->isBuiltin()) {\n                $dependencies[] = $this->make($type->getName());\n            } else {\n                throw new Exception(\"Cannot resolve dependency: {$param->getName()}\");\n            }\n        }\n        return $reflection->newInstanceArgs($dependencies);\n    }\n}\n\n// Usage\nclass Mailer {}\nclass UserService {\n    public function __construct(Mailer $mailer) {}\n}\n\n$container = new Container();\n$userService = $container->make(UserService::class);\nvar_dump($userService);\n?>"},
+                    {code: "<?php\n// Asynchronous HTTP client using cURL multi\n$urls = [\n    'https://api.example.com/endpoint1',\n    'https://api.example.com/endpoint2',\n    'https://api.example.com/endpoint3',\n];\n\n$multiHandle = curl_multi_init();\n$handles = [];\n\nforeach ($urls as $url) {\n    $ch = curl_init();\n    curl_setopt($ch, CURLOPT_URL, $url);\n    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);\n    curl_multi_add_handle($multiHandle, $ch);\n    $handles[] = $ch;\n}\n\n$running = null;\ndo {\n    curl_multi_exec($multiHandle, $running);\n    curl_multi_select($multiHandle);\n} while ($running > 0);\n\n$responses = [];\nforeach ($handles as $ch) {\n    $responses[] = curl_multi_getcontent($ch);\n    curl_multi_remove_handle($multiHandle, $ch);\n    curl_close($ch);\n}\ncurl_multi_close($multiHandle);\n\nforeach ($responses as $index => $response) {\n    echo \"Response from {$urls[$index]}: \" . substr($response, 0, 100) . \"\\n\";\n}\n?>"},
+                    {code: "<?php\n// Custom PHP extension skeleton (simulated in userland, but demonstrates FFI)\n// Using FFI to call C functions (requires PHP 7.4+ with FFI enabled)\n$ffi = FFI::cdef(\"\n    int printf(const char *format, ...);\n    double pow(double x, double y);\n\", \"libc.so.6\");\n\n$ffi->printf(\"Hello from C via FFI: %.2f\\n\", $ffi->pow(2, 10));\n\n// For real extension development, one would write C code and compile it.\n// This is just a demonstration of low-level interaction.\n?>"}
+                ]
+            },
+            c: {
+                beginner: [
+                    {code: "#include <stdio.h>\n\n// Calculate the sum of two numbers\nint add(int a, int b) {\n    return a + b;\n}\n\nint main() {\n    int result = add(5, 7);\n    printf(\"Result: %d\\n\", result);\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n#include <stdbool.h>\n\n// Check if a number is even\nbool isEven(int num) {\n    return num % 2 == 0;\n}\n\nint main() {\n    printf(\"Is 10 even? %s\\n\", isEven(10) ? \"true\" : \"false\");\n    printf(\"Is 7 even? %s\\n\", isEven(7) ? \"true\" : \"false\");\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n\n// Find the maximum of two numbers\nint max(int a, int b) {\n    if (a > b) return a;\n    else return b;\n}\n\nint main() {\n    printf(\"Max of 5 and 9: %d\\n\", max(5, 9));\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n\n// Convert Fahrenheit to Celsius\ndouble fahrenheitToCelsius(double f) {\n    return (f - 32) * 5.0 / 9.0;\n}\n\nint main() {\n    printf(\"32°F in Celsius: %.2f\\n\", fahrenheitToCelsius(32));\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n#include <string.h>\n\n// Reverse a string (in-place)\nvoid reverseString(char str[]) {\n    int len = strlen(str);\n    for (int i = 0; i < len / 2; i++) {\n        char temp = str[i];\n        str[i] = str[len - 1 - i];\n        str[len - 1 - i] = temp;\n    }\n}\n\nint main() {\n    char str[] = \"hello\";\n    reverseString(str);\n    printf(\"Reverse of \\\"hello\\\": %s\\n\", str);\n    return 0;\n}"}
+                ],
+                advanced: [
+                    {code: "#include <stdio.h>\n#include <stdlib.h>\n\n// Fibonacci sequence generator (dynamic allocation)\nint* fibonacci(int n) {\n    int* sequence = (int*)malloc(n * sizeof(int));\n    if (sequence == NULL) return NULL;\n    sequence[0] = 0;\n    if (n > 1) sequence[1] = 1;\n    for (int i = 2; i < n; i++) {\n        sequence[i] = sequence[i-1] + sequence[i-2];\n    }\n    return sequence;\n}\n\nint main() {\n    int n = 10;\n    int* fib = fibonacci(n);\n    if (fib) {\n        printf(\"First %d Fibonacci numbers: \", n);\n        for (int i = 0; i < n; i++) printf(\"%d \", fib[i]);\n        printf(\"\\n\");\n        free(fib);\n    }\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n// Dynamic array (vector-like) with doubling growth\ntypedef struct {\n    int* data;\n    size_t size;\n    size_t capacity;\n} IntVector;\n\nvoid initVector(IntVector* vec) {\n    vec->size = 0;\n    vec->capacity = 4;\n    vec->data = (int*)malloc(vec->capacity * sizeof(int));\n}\n\nvoid pushBack(IntVector* vec, int value) {\n    if (vec->size >= vec->capacity) {\n        vec->capacity *= 2;\n        vec->data = (int*)realloc(vec->data, vec->capacity * sizeof(int));\n    }\n    vec->data[vec->size++] = value;\n}\n\nvoid freeVector(IntVector* vec) {\n    free(vec->data);\n    vec->data = NULL;\n    vec->size = vec->capacity = 0;\n}\n\nint main() {\n    IntVector vec;\n    initVector(&vec);\n    for (int i = 0; i < 10; i++) pushBack(&vec, i * i);\n    for (size_t i = 0; i < vec.size; i++) printf(\"%d \", vec.data[i]);\n    printf(\"\\n\");\n    freeVector(&vec);\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n\n// Binary search algorithm\nint binarySearch(int arr[], int left, int right, int target) {\n    while (left <= right) {\n        int mid = left + (right - left) / 2;\n        if (arr[mid] == target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}\n\nint main() {\n    int arr[] = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};\n    int n = sizeof(arr) / sizeof(arr[0]);\n    int target = 23;\n    int idx = binarySearch(arr, 0, n - 1, target);\n    if (idx != -1) printf(\"Element %d found at index %d\\n\", target, idx);\n    else printf(\"Element not found\\n\");\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n#include <stdlib.h>\n#include <time.h>\n\n// Function pointer example: sorting with custom comparator\nint compareIntAsc(const void* a, const void* b) {\n    return (*(int*)a - *(int*)b);\n}\n\nint compareIntDesc(const void* a, const void* b) {\n    return (*(int*)b - *(int*)a);\n}\n\nvoid printArray(int arr[], int n) {\n    for (int i = 0; i < n; i++) printf(\"%d \", arr[i]);\n    printf(\"\\n\");\n}\n\nint main() {\n    int arr[] = {5, 2, 9, 1, 5, 6};\n    int n = sizeof(arr) / sizeof(arr[0]);\n    \n    qsort(arr, n, sizeof(int), compareIntAsc);\n    printf(\"Ascending: \"); printArray(arr, n);\n    \n    qsort(arr, n, sizeof(int), compareIntDesc);\n    printf(\"Descending: \"); printArray(arr, n);\n    \n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n\n// Struct with pointer and file I/O\ntypedef struct {\n    int id;\n    char name[50];\n    double score;\n} Student;\n\nvoid saveToFile(Student* students, int count, const char* filename) {\n    FILE* file = fopen(filename, \"wb\");\n    if (file) {\n        fwrite(students, sizeof(Student), count, file);\n        fclose(file);\n    }\n}\n\nvoid loadFromFile(Student* students, int count, const char* filename) {\n    FILE* file = fopen(filename, \"rb\");\n    if (file) {\n        fread(students, sizeof(Student), count, file);\n        fclose(file);\n    }\n}\n\nint main() {\n    Student students[2] = {{1, \"Alice\", 95.5}, {2, \"Bob\", 87.3}};\n    saveToFile(students, 2, \"students.dat\");\n    \n    Student loaded[2];\n    loadFromFile(loaded, 2, \"students.dat\");\n    for (int i = 0; i < 2; i++) {\n        printf(\"%d: %s, %.1f\\n\", loaded[i].id, loaded[i].name, loaded[i].score);\n    }\n    return 0;\n}"}
+                ],
+                expert: [
+                    {code: "#include <stdio.h>\n#include <setjmp.h>\n#include <stdbool.h>\n\n// Simulated exception handling using setjmp/longjmp\njmp_buf env;\n\nvoid riskyFunction(int val) {\n    if (val < 0) {\n        longjmp(env, 1);  // jump back to setjmp with non-zero return\n    }\n    printf(\"Value is %d\\n\", val);\n}\n\nint main() {\n    int code = setjmp(env);\n    if (code == 0) {\n        riskyFunction(10);\n        riskyFunction(-5);  // this will trigger longjmp\n    } else {\n        printf(\"Exception caught! Invalid value.\\n\");\n    }\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n#include <pthread.h>\n#include <unistd.h>\n\n#define NUM_THREADS 4\n\npthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;\nint shared_counter = 0;\n\nvoid* increment(void* arg) {\n    int id = *(int*)arg;\n    for (int i = 0; i < 10000; i++) {\n        pthread_mutex_lock(&mutex);\n        shared_counter++;\n        pthread_mutex_unlock(&mutex);\n    }\n    printf(\"Thread %d finished\\n\", id);\n    return NULL;\n}\n\nint main() {\n    pthread_t threads[NUM_THREADS];\n    int ids[NUM_THREADS];\n    for (int i = 0; i < NUM_THREADS; i++) {\n        ids[i] = i;\n        pthread_create(&threads[i], NULL, increment, &ids[i]);\n    }\n    for (int i = 0; i < NUM_THREADS; i++) {\n        pthread_join(threads[i], NULL);\n    }\n    printf(\"Final counter value: %d\\n\", shared_counter);\n    pthread_mutex_destroy(&mutex);\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n\n// Macro for generic max (type-agnostic)\n#define MAX(a, b) ((a) > (b) ? (a) : (b))\n\n// X macro technique for enum-to-string mapping\n#define COLORS \\\n    X(RED)   \\\n    X(GREEN) \\\n    X(BLUE)\n\ntypedef enum {\n    #define X(name) name,\n    COLORS\n    #undef X\n} Color;\n\nconst char* colorToString(Color c) {\n    switch(c) {\n        #define X(name) case name: return #name;\n        COLORS\n        #undef X\n        default: return \"UNKNOWN\";\n    }\n}\n\nint main() {\n    int a = 10, b = 20;\n    printf(\"Max: %d\\n\", MAX(a, b));\n    printf(\"Max of 3.14 and 2.71: %.2f\\n\", MAX(3.14, 2.71));\n    \n    Color c = GREEN;\n    printf(\"Color: %s\\n\", colorToString(c));\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n// Simple memory pool allocator\n#define POOL_SIZE 1024 * 1024  // 1 MB\n\nstatic char memory_pool[POOL_SIZE];\nstatic size_t offset = 0;\n\nvoid* pool_alloc(size_t size) {\n    // Align to 8 bytes\n    size = (size + 7) & ~7;\n    if (offset + size > POOL_SIZE) {\n        return NULL;  // out of memory\n    }\n    void* ptr = memory_pool + offset;\n    offset += size;\n    return ptr;\n}\n\nvoid pool_reset() {\n    offset = 0;\n}\n\nint main() {\n    int* ints = (int*)pool_alloc(10 * sizeof(int));\n    char* string = (char*)pool_alloc(100);\n    if (ints && string) {\n        ints[0] = 42;\n        strcpy(string, \"Hello from pool!\");\n        printf(\"%d, %s\\n\", ints[0], string);\n    }\n    pool_reset();  // free all at once\n    return 0;\n}"},
+                    {code: "#include <stdio.h>\n#include <stdlib.h>\n#include <signal.h>\n#include <unistd.h>\n\nvolatile sig_atomic_t interrupted = 0;\n\nvoid handle_sigint(int sig) {\n    interrupted = 1;\n}\n\nint main() {\n    signal(SIGINT, handle_sigint);\n    \n    printf(\"Running... Press Ctrl+C to stop.\\n\");\n    int counter = 0;\n    while (!interrupted) {\n        printf(\"Tick %d\\n\", counter++);\n        sleep(1);\n    }\n    printf(\"\\nGraceful shutdown. Counter reached %d\\n\", counter);\n    return 0;\n}"}
+                ]
+            },
+            mysql: {
+                beginner: [
+                    {code: "-- Create a simple table\nCREATE TABLE users (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    username VARCHAR(50) NOT NULL,\n    email VARCHAR(100) NOT NULL UNIQUE,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);"},
+                    {code: "-- Insert data into table\nINSERT INTO users (username, email) VALUES \n('alice', 'alice@example.com'),\n('bob', 'bob@example.com');"},
+                    {code: "-- Basic SELECT query\nSELECT id, username, email FROM users WHERE username = 'alice';"},
+                    {code: "-- Update existing record\nUPDATE users SET email = 'alice_new@example.com' WHERE username = 'alice';"},
+                    {code: "-- Delete a record\nDELETE FROM users WHERE username = 'bob';"}
+                ],
+                advanced: [
+                    {code: "-- JOIN two tables\nCREATE TABLE orders (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    user_id INT,\n    product VARCHAR(100),\n    amount DECIMAL(10,2),\n    FOREIGN KEY (user_id) REFERENCES users(id)\n);\n\nINSERT INTO orders (user_id, product, amount) VALUES\n(1, 'Laptop', 999.99),\n(1, 'Mouse', 19.99);\n\nSELECT u.username, o.product, o.amount\nFROM users u\nINNER JOIN orders o ON u.id = o.user_id;"},
+                    {code: "-- Subquery example: find users with orders above average amount\nSELECT username, email\nFROM users\nWHERE id IN (\n    SELECT user_id\n    FROM orders\n    WHERE amount > (SELECT AVG(amount) FROM orders)\n);"},
+                    {code: "-- Create an index for performance\nCREATE INDEX idx_users_email ON users(email);\n\n-- Show query execution plan\nEXPLAIN SELECT * FROM users WHERE email = 'alice@example.com';"},
+                    {code: "-- Group by with aggregation\nSELECT u.username, COUNT(o.id) AS order_count, SUM(o.amount) AS total_spent\nFROM users u\nLEFT JOIN orders o ON u.id = o.user_id\nGROUP BY u.id\nORDER BY total_spent DESC;"},
+                    {code: "-- Transactions with COMMIT and ROLLBACK\nSTART TRANSACTION;\nINSERT INTO users (username, email) VALUES ('charlie', 'charlie@example.com');\nINSERT INTO orders (user_id, product, amount) VALUES (LAST_INSERT_ID(), 'Keyboard', 49.99);\nCOMMIT;\n\n-- Rollback example\nSTART TRANSACTION;\nDELETE FROM orders WHERE product = 'Mouse';\nROLLBACK;  -- undo the delete"}
+                ],
+                expert: [
+                    {code: "-- Stored procedure with parameter and error handling\nDELIMITER //\nCREATE PROCEDURE TransferMoney(\n    IN from_user INT,\n    IN to_user INT,\n    IN amount DECIMAL(10,2)\n)\nBEGIN\n    DECLARE EXIT HANDLER FOR SQLEXCEPTION\n    BEGIN\n        ROLLBACK;\n        RESIGNAL;\n    END;\n    \n    START TRANSACTION;\n    UPDATE accounts SET balance = balance - amount WHERE user_id = from_user;\n    UPDATE accounts SET balance = balance + amount WHERE user_id = to_user;\n    COMMIT;\nEND //\nDELIMITER ;\n\n-- Call the procedure\nCALL TransferMoney(1, 2, 100.00);"},
+                    {code: "-- Trigger: update audit log when user email changes\nCREATE TABLE user_audit (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    user_id INT,\n    old_email VARCHAR(100),\n    new_email VARCHAR(100),\n    changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);\n\nDELIMITER //\nCREATE TRIGGER after_user_email_update\nAFTER UPDATE ON users\nFOR EACH ROW\nBEGIN\n    IF OLD.email != NEW.email THEN\n        INSERT INTO user_audit (user_id, old_email, new_email)\n        VALUES (OLD.id, OLD.email, NEW.email);\n    END IF;\nEND //\nDELIMITER ;"},
+                    {code: "-- Window functions (MySQL 8+): rank users by order total\nSELECT \n    u.username,\n    SUM(o.amount) AS total_spent,\n    RANK() OVER (ORDER BY SUM(o.amount) DESC) AS spending_rank\nFROM users u\nJOIN orders o ON u.id = o.user_id\nGROUP BY u.id;"},
+                    {code: "-- Common Table Expression (CTE) for hierarchical data\n-- Example: employees table with manager_id\nWITH RECURSIVE employee_hierarchy AS (\n    SELECT id, name, manager_id, 1 AS level\n    FROM employees\n    WHERE manager_id IS NULL\n    UNION ALL\n    SELECT e.id, e.name, e.manager_id, eh.level + 1\n    FROM employees e\n    JOIN employee_hierarchy eh ON e.manager_id = eh.id\n)\nSELECT * FROM employee_hierarchy ORDER BY level, name;"},
+                    {code: "-- Event scheduler: archive old orders daily\nCREATE EVENT archive_old_orders\nON SCHEDULE EVERY 1 DAY\nSTARTS CURRENT_TIMESTAMP\nDO\nBEGIN\n    INSERT INTO orders_archive SELECT * FROM orders WHERE order_date < DATE_SUB(NOW(), INTERVAL 1 YEAR);\n    DELETE FROM orders WHERE order_date < DATE_SUB(NOW(), INTERVAL 1 YEAR);\nEND;"}
+                ]
+            },
+            csharp: {
+                beginner: [
+                    {code: "// Calculate the sum of two numbers\nusing System;\n\nclass Program\n{\n    static int Add(int a, int b)\n    {\n        return a + b;\n    }\n\n    static void Main()\n    {\n        int result = Add(5, 7);\n        Console.WriteLine($\"Result: {result}\");\n    }\n}"},
+                    {code: "// Check if a number is even\nusing System;\n\nclass Program\n{\n    static bool IsEven(int num)\n    {\n        return num % 2 == 0;\n    }\n\n    static void Main()\n    {\n        Console.WriteLine($\"Is 10 even? {IsEven(10)}\");\n        Console.WriteLine($\"Is 7 even? {IsEven(7)}\");\n    }\n}"},
+                    {code: "// Find the maximum of two numbers\nusing System;\n\nclass Program\n{\n    static int Max(int a, int b)\n    {\n        return a > b ? a : b;\n    }\n\n    static void Main()\n    {\n        Console.WriteLine($\"Max of 5 and 9: {Max(5, 9)}\");\n    }\n}"},
+                    {code: "// Convert Fahrenheit to Celsius\nusing System;\n\nclass Program\n{\n    static double FahrenheitToCelsius(double f)\n    {\n        return (f - 32) * 5 / 9;\n    }\n\n    static void Main()\n    {\n        Console.WriteLine($\"32°F in Celsius: {FahrenheitToCelsius(32):F2}\");\n    }\n}"},
+                    {code: "// Reverse a string\nusing System;\n\nclass Program\n{\n    static string ReverseString(string str)\n    {\n        char[] arr = str.ToCharArray();\n        Array.Reverse(arr);\n        return new string(arr);\n    }\n\n    static void Main()\n    {\n        Console.WriteLine($\"Reverse of \\\"hello\\\": {ReverseString(\"hello\")}\");\n    }\n}"}
+                ],
+                advanced: [
+                    {code: "// Fibonacci sequence generator (yield return)\nusing System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static IEnumerable<int> Fibonacci(int n)\n    {\n        int a = 0, b = 1;\n        for (int i = 0; i < n; i++)\n        {\n            yield return a;\n            (a, b) = (b, a + b);\n        }\n    }\n\n    static void Main()\n    {\n        Console.WriteLine(\"First 10 Fibonacci numbers: \" + string.Join(\", \", Fibonacci(10)));\n    }\n}"},
+                    {code: "// LINQ query examples\nusing System;\nusing System.Linq;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main()\n    {\n        List<int> numbers = new List<int> { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };\n        \n        var evenSquares = numbers\n            .Where(n => n % 2 == 0)\n            .Select(n => n * n);\n        \n        Console.WriteLine(\"Squares of even numbers: \" + string.Join(\", \", evenSquares));\n    }\n}"},
+                    {code: "// Async/await example (simulated HTTP request)\nusing System;\nusing System.Net.Http;\nusing System.Threading.Tasks;\n\nclass Program\n{\n    static async Task Main()\n    {\n        string url = \"https://api.github.com\";\n        using HttpClient client = new HttpClient();\n        client.DefaultRequestHeaders.Add(\"User-Agent\", \"C# App\");\n        \n        try\n        {\n            string response = await client.GetStringAsync(url);\n            Console.WriteLine(response.Substring(0, 200));\n        }\n        catch (HttpRequestException e)\n        {\n            Console.WriteLine($\"Error: {e.Message}\");\n        }\n    }\n}"},
+                    {code: "// Delegate and event example\nusing System;\n\npublic class Button\n{\n    public event EventHandler Clicked;\n    \n    public void Click()\n    {\n        Clicked?.Invoke(this, EventArgs.Empty);\n    }\n}\n\nclass Program\n{\n    static void Main()\n    {\n        Button btn = new Button();\n        btn.Clicked += (sender, e) => Console.WriteLine(\"Button was clicked!\");\n        btn.Click();\n    }\n}"},
+                    {code: "// Generic class and method\nusing System;\n\npublic class Stack<T>\n{\n    private T[] items = new T[10];\n    private int top = 0;\n    \n    public void Push(T item) => items[top++] = item;\n    public T Pop() => items[--top];\n}\n\nclass Program\n{\n    static void Main()\n    {\n        Stack<int> intStack = new Stack<int>();\n        intStack.Push(5);\n        intStack.Push(10);\n        Console.WriteLine($\"Popped: {intStack.Pop()}\");\n        \n        Stack<string> stringStack = new Stack<string>();\n        stringStack.Push(\"Hello\");\n        Console.WriteLine($\"Popped: {stringStack.Pop()}\");\n    }\n}"}
+                ],
+                expert: [
+                    {code: "// Reflection: read custom attributes and invoke methods dynamically\nusing System;\nusing System.Reflection;\n\n[AttributeUsage(AttributeTargets.Method)]\nclass RunMeAttribute : Attribute { }\n\nclass Example\n{\n    [RunMe]\n    public void MethodA() => Console.WriteLine(\"Method A executed\");\n    \n    [RunMe]\n    public void MethodB() => Console.WriteLine(\"Method B executed\");\n    \n    public void IgnoredMethod() => Console.WriteLine(\"This won't be called\");\n}\n\nclass Program\n{\n    static void Main()\n    {\n        Example obj = new Example();\n        MethodInfo[] methods = typeof(Example).GetMethods(BindingFlags.Public | BindingFlags.Instance);\n        foreach (var method in methods)\n        {\n            if (method.GetCustomAttribute<RunMeAttribute>() != null)\n            {\n                method.Invoke(obj, null);\n            }\n        }\n    }\n}"},
+                    {code: "// Unsafe code and pointers (compile with /unsafe)\nusing System;\n\nclass Program\n{\n    unsafe static void Main()\n    {\n        int[] array = { 1, 2, 3, 4, 5 };\n        fixed (int* ptr = array)\n        {\n            for (int i = 0; i < array.Length; i++)\n            {\n                Console.WriteLine($\"Value at index {i}: {*(ptr + i)}\");\n            }\n            \n            // Modify via pointer\n            *(ptr + 2) = 99;\n            Console.WriteLine($\"After modification, array[2] = {array[2]}\");\n        }\n    }\n}"},
+                    {code: "// Source Generator (simulated via compile-time code generation concept)\n// In real scenario, you'd create a Source Generator project.\n// This example shows a simple T4-like approach using interpolated strings.\nusing System;\n\n// Pretend this code is generated at compile time\npublic static partial class GeneratedCode\n{\n    public static void Greet() => Console.WriteLine(\"Hello from generated code!\");\n}\n\nclass Program\n{\n    static void Main()\n    {\n        GeneratedCode.Greet();\n    }\n}"},
+                    {code: "// Memory-efficient span and low-allocation patterns\nusing System;\nusing System.Buffers;\n\nclass Program\n{\n    static void Main()\n    {\n        Span<int> stackSpan = stackalloc int[5] { 1, 2, 3, 4, 5 };\n        foreach (var item in stackSpan) Console.Write($\"{item} \");\n        Console.WriteLine();\n        \n        // Use ArrayPool to reduce allocations\n        int[] rented = ArrayPool<int>.Shared.Rent(100);\n        try\n        {\n            Span<int> span = rented.AsSpan(0, 100);\n            for (int i = 0; i < span.Length; i++) span[i] = i;\n            Console.WriteLine($\"Last element: {span[^1]}\");\n        }\n        finally\n        {\n            ArrayPool<int>.Shared.Return(rented);\n        }\n    }\n}"},
+                    {code: "// Custom TaskScheduler for advanced concurrency\nusing System;\nusing System.Collections.Generic;\nusing System.Threading.Tasks;\nusing System.Threading;\n\nclass SingleThreadTaskScheduler : TaskScheduler\n{\n    private readonly Thread thread;\n    private readonly BlockingCollection<Task> tasks = new BlockingCollection<Task>();\n    \n    public SingleThreadTaskScheduler()\n    {\n        thread = new Thread(() =>\n        {\n            foreach (var task in tasks.GetConsumingEnumerable())\n            {\n                TryExecuteTask(task);\n            }\n        });\n        thread.Start();\n    }\n    \n    protected override void QueueTask(Task task) => tasks.Add(task);\n    protected override bool TryExecuteTaskInline(Task task, bool taskWasPreviouslyQueued) => false;\n    protected override IEnumerable<Task> GetScheduledTasks() => tasks.ToArray();\n}\n\nclass Program\n{\n    static void Main()\n    {\n        var scheduler = new SingleThreadTaskScheduler();\n        var factory = new TaskFactory(scheduler);\n        \n        Task[] tasks = new Task[5];\n        for (int i = 0; i < tasks.Length; i++)\n        {\n            int local = i;\n            tasks[i] = factory.StartNew(() =>\n            {\n                Console.WriteLine($\"Task {local} running on thread {Thread.CurrentThread.ManagedThreadId}\");\n            });\n        }\n        Task.WaitAll(tasks);\n    }\n}"}
+                 ]
+            }
+        }
+
+        // DOM elements
+        const languageSelect = document.getElementById('languageSelect');
+        const codeSnippetEl = document.getElementById('codeSnippet');
+        const typingInputEl = document.getElementById('typingInput');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const wpmEl = document.getElementById('wpm');
+        const accuracyEl = document.getElementById('accuracy');
+        const timeEl = document.getElementById('time');
+        const charsEl = document.getElementById('chars');
+        const progressBar = document.getElementById('progressBar');
+        const levelButtons = document.querySelectorAll('.level');
+        const completionMessage = document.getElementById('completionMessage');
+
+        // Variables
+        let currentLanguage = 'javascript';
+        let currentDifficulty = 'beginner';
+        let currentSnippet = '';
+        let timer = null;
+        let startTime = null;
+        let testActive = false;
+        let seconds = 0;
+        let correctChars = 0;
+        let totalChars = 0;
+        let currentCharIndex = 0;
+        let codeLines = [];
+        let currentLine = 0;
+        let currentLineCharIndex = 0;
+
+        // Initialize the page
+        function init() {
+            // Load a random code snippet on page load
+            loadRandomSnippet();
+            
+            // Set up event listeners
+            languageSelect.addEventListener('change', handleLanguageChange);
+            startBtn.addEventListener('click', startCoding);
+            resetBtn.addEventListener('click', resetTest);
+            levelButtons.forEach(btn => {
+                btn.addEventListener('click', handleDifficultyChange);
+            });
+            
+            // Mobile menu toggle
+            document.querySelector('.menu-toggle').addEventListener('click', function() {
+                document.querySelector('.nav-links').classList.toggle('active');
+            });
+        }
+
+        // Handle language change
+        function handleLanguageChange() {
+            currentLanguage = languageSelect.value;
+            loadRandomSnippet();
+        }
+
+        // Handle difficulty change
+        function handleDifficultyChange(e) {
+            // Update active button
+            levelButtons.forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+            
+            // Update difficulty
+            currentDifficulty = e.target.dataset.level;
+            loadRandomSnippet();
+        }
+
+        // Load a random code snippet
+        function loadRandomSnippet() {
+            const snippets = codeSnippets[currentLanguage][currentDifficulty];
+            const randomIndex = Math.floor(Math.random() * snippets.length);
+            currentSnippet = snippets[randomIndex].code;
+            
+            // Display the snippet
+            displayCodeSnippet();
+            
+            // Reset the test
+            resetTest();
+        }
+
+        // Display the code snippet
+        function displayCodeSnippet() {
+            // Split the code into lines
+            codeLines = currentSnippet.split('\n');
+            
+            // Clear previous content
+            codeSnippetEl.innerHTML = '';
+            
+            // Create line elements
+            codeLines.forEach((line, index) => {
+                const lineElement = document.createElement('div');
+                lineElement.className = 'code-line';
+                lineElement.textContent = line;
+                codeSnippetEl.appendChild(lineElement);
+            });
+            
+            // Highlight first character
+            highlightCurrentCharacter();
+        }
+
+        // Highlight the current character
+        function highlightCurrentCharacter() {
+            // Remove active class from all characters
+            const allLines = document.querySelectorAll('.code-line');
+            allLines.forEach(line => {
+                line.classList.remove('active');
+            });
+            
+            // Add active class to current line
+            if (codeLines[currentLine]) {
+                const currentLineElement = allLines[currentLine];
+                currentLineElement.classList.add('active');
+            }
+        }
+
+        // Reset the test
+        function resetTest() {
+            // Clear input and disable it
+            typingInputEl.value = '';
+            typingInputEl.disabled = true;
+            typingInputEl.placeholder = "Click 'Start Coding' to begin typing...";
+            
+            // Reset stats
+            clearInterval(timer);
+            seconds = 0;
+            correctChars = 0;
+            totalChars = 0;
+            testActive = false;
+            currentLine = 0;
+            currentLineCharIndex = 0;
+            currentCharIndex = 0;
+            
+            // Update UI
+            wpmEl.textContent = '0';
+            accuracyEl.textContent = '0%';
+            timeEl.textContent = '0';
+            charsEl.textContent = '0';
+            progressBar.style.width = '0%';
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start Coding';
+            completionMessage.style.display = 'none';
+            
+            // Reset character styling
+            const allLines = document.querySelectorAll('.code-line');
+            allLines.forEach(line => {
+                line.classList.remove('correct', 'incorrect');
+            });
+            
+            // Highlight first character
+            highlightCurrentCharacter();
+        }
+
+        // Start the coding session
+        function startCoding() {
+            if (testActive) return;
+            
+            // Enable the input field
+            typingInputEl.disabled = false;
+            typingInputEl.placeholder = "Start typing the code here...";
+            typingInputEl.focus();
+            
+            // Start the timer
+            startTime = new Date();
+            timer = setInterval(updateTimer, 1000);
+            
+            // Set state
+            testActive = true;
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Resume Coding';
+            completionMessage.style.display = 'none';
+        }
+
+        // Update the timer
+        function updateTimer() {
+            seconds++;
+            timeEl.textContent = seconds;
+            
+            // Calculate WPM
+            if (correctChars > 0) {
+                const minutes = seconds / 60;
+                const words = correctChars / 5;
+                const wpm = Math.round(words / minutes);
+                wpmEl.textContent = wpm;
+            }
+            
+            // Calculate accuracy
+            const accuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 0;
+            accuracyEl.textContent = `${accuracy}%`;
+            
+            // Update progress
+            const progress = (currentCharIndex / currentSnippet.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Handle typing input
+        typingInputEl.addEventListener('input', (e) => {
+            if (!testActive) return;
+            
+            const inputVal = typingInputEl.value;
+            const currentChar = inputVal[inputVal.length - 1];
+            const expectedChar = currentSnippet[currentCharIndex];
+            
+            // Check if we're at the end of the snippet
+            if (currentCharIndex >= currentSnippet.length) {
+                clearInterval(timer);
+                typingInputEl.disabled = true;
+                completionMessage.style.display = 'block';
+                testActive = false;
+                
+                // Calculate final stats
+                const endTime = new Date();
+                const timeInSeconds = (endTime - startTime) / 1000;
+                const minutes = timeInSeconds / 60;
+                const words = correctChars / 5;
+                const wpm = Math.round(words / minutes);
+                wpmEl.textContent = wpm;
+                
+                return;
+            }
+            
+            // Update character count
+            totalChars++;
+            charsEl.textContent = totalChars;
+            
+            // Get current line element
+            const allLines = document.querySelectorAll('.code-line');
+            const currentLineElement = allLines[currentLine];
+            
+            // Check if we need to move to the next line
+            if (currentLineCharIndex >= codeLines[currentLine].length) {
+                // Move to next line
+                currentLine++;
+                currentLineCharIndex = 0;
+                highlightCurrentCharacter();
+            }
+            
+            // Check current character
+            if (currentChar === expectedChar) {
+                // Correct character
+                currentLineElement.classList.add('correct');
+                correctChars++;
+            } else {
+                // Incorrect character
+                currentLineElement.classList.add('incorrect');
+            }
+            
+            // Update the character index
+            currentCharIndex++;
+            currentLineCharIndex++;
+            
+            // Calculate accuracy
+            const accuracy = Math.round((correctChars / totalChars) * 100);
+            accuracyEl.textContent = `${accuracy}%`;
+        });
+
+        // Initialize the page
+        window.onload = init;
+    </script>
+</body>
+</html>
